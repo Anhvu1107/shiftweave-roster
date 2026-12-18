@@ -46,10 +46,12 @@ try {
       const see = async (text) =>
         page.getByText(text, { exact: false }).first().waitFor();
       await click("Fill gaps");
+      await see("232 h planned");
       await page.getByLabel("An Tran Mon").selectOption("Off");
       await page.waitForFunction(
         () => document.querySelector("select").value === "Off",
       );
+      await see("224 h planned");
       await see("Early coverage");
       await layout();
       assert.deepEqual(errors, []);

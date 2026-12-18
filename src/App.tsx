@@ -8,7 +8,7 @@ import {
   Sunset,
 } from "lucide-react";
 import { team, days, shifts, report, csv, coverage } from "./domain";
-export default function App({ state, send }: Props) {
+export default function App({ state, send, saving }: Props) {
   const { hours, shortfall } = report(state);
   return (
     <main className="stack">
@@ -35,7 +35,11 @@ export default function App({ state, send }: Props) {
             <Download />
             Export CSV
           </a>
-          <button className="primary" onClick={() => send({ type: "fill" })}>
+          <button
+            disabled={saving}
+            className="primary"
+            onClick={() => send({ type: "fill" })}
+          >
             <WandSparkles />
             Fill gaps
           </button>
@@ -80,6 +84,7 @@ export default function App({ state, send }: Props) {
                 {row.map((v, j) => (
                   <td key={j}>
                     <select
+                      disabled={saving}
                       className={v || ""}
                       aria-label={team[i] + " " + days[j]}
                       value={v || "Off"}

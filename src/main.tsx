@@ -7,6 +7,7 @@ import App from "./App";
 import "./style.css";
 
 export type Props = {
+  saving: boolean;
   state: State;
   send: (action: Parameters<typeof apply>[1]) => Promise<boolean>;
 };
@@ -127,7 +128,12 @@ function Workspace() {
         </aside>
       )}
       {snapshot ? (
-        <App key={generation} state={snapshot.state} send={send} />
+        <App
+          key={generation}
+          state={snapshot.state}
+          send={send}
+          saving={saving}
+        />
       ) : (
         <main>Opening Shiftweave…</main>
       )}
