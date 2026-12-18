@@ -108,3 +108,81 @@ tr:nth-child(even) i {
     padding: 0;
   }
 }
+
+.Leave {
+  background: #d8f1ed;
+  color: #175b51;
+}
+.coverage {
+  font-size: 0.85rem;
+}
+.gap {
+  background: #fff0ea;
+  border: 1px solid #f1cfbe;
+  color: #963e22;
+  padding: 5px 12px;
+  border-radius: 8px;
+}
+@media (max-width: 760px) {
+  .coverage {
+    display: grid;
+  }
+  .coverage .row {
+    gap: 6px;
+  }
+  .gap {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+}
+
+.day-picker {
+  display: none;
+}
+@media (max-width: 1070px) {
+  .day-picker {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .day-picker button {
+    font-size: 12px;
+    flex-direction: column;
+    padding: 7px 0;
+    gap: 2px;
+  }
+  .day-picker button[aria-pressed="true"] {
+    background: var(--accent);
+    color: white;
+  }
+  .day-picker button[aria-pressed="true"] small {
+    color: white;
+  }
+  .day-picker small {
+    font-size: 12px;
+  }
+  td.other,
+  th.other {
+    display: none;
+  }
+  td,
+  th {
+    padding: 9px 2px;
+  }
+  td:first-child,
+  th:first-child {
+    padding-left: 12px;
+  }
+  td:last-child,
+  th:last-child {
+    padding-right: 8px;
+  }
+  select {
+    min-width: 90px;
+    width: 90%;
+    max-width: 160px;
+  }
+  .totals td {
+    font-size: 0.78rem;
+  }
+}

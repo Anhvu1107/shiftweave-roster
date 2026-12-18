@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Props } from "./main";
 
 import {
@@ -9,6 +10,7 @@ import {
 } from "lucide-react";
 import { team, days, shifts, report, csv, coverage } from "./domain";
 export default function App({ state, send, saving }: Props) {
+  const [day, select] = useState(0);
   const { hours, shortfall } = report(state);
   return (
     <main className="stack">
@@ -36,7 +38,7 @@ export default function App({ state, send, saving }: Props) {
             Export CSV
           </a>
           <button
-            disabled={saving}
+            disabled={saving || !shortfall.some(Boolean)}
             className="primary"
             onClick={() => send({ type: "fill" })}
           >
@@ -59,13 +61,41 @@ export default function App({ state, send, saving }: Props) {
           {shortfall.reduce((a, b) => a + b, 0)} open slots
         </b>
       </div>
+      <div className="spread coverage">
+        <b>
+          {shortfall.some(Boolean) ? "Coverage gaps" : "All shifts covered"}
+        </b>
+        <div className="row">
+          {days.map(
+            (day, j) =>
+              (shortfall[j] && (
+                <span className="gap" key={day}>
+                  {day} ·{" "}
+                  {shifts
+                    .filter((v) => coverage(state, j, v) < 2)
+                    .map((v) => v + " × " + (2 - coverage(state, j, v)))
+                    .join(", ")}
+                </span>
+              )) ||
+              null,
+          )}
+        </div>
+      </div>
+      <div className="day-picker" aria-label="View day">
+        {days.map((d, j) => (
+          <button key={d} onClick={() => select(j)} aria-pressed={day === j}>
+            {d}
+            <small>{14 + j}</small>
+          </button>
+        ))}
+      </div>
       <section className="panel scroll">
         <table>
           <thead>
             <tr>
               <th>Team member</th>
               {days.map((d, j) => (
-                <th key={d}>
+                <th key={d} className={day === j ? "" : "other"}>
                   {d} <b>{j + 14}</b>
                 </th>
               ))}
@@ -82,7 +112,7 @@ export default function App({ state, send, saving }: Props) {
                   </div>
                 </td>
                 {row.map((v, j) => (
-                  <td key={j}>
+                  <td key={j} className={day === j ? "" : "other"}>
                     <select
                       disabled={saving}
                       className={v || ""}
@@ -98,11 +128,13 @@ export default function App({ state, send, saving }: Props) {
                               ? "Early"
                               : e.target.value === "Late"
                                 ? "Late"
-                                : null,
+                                : e.target.value === "Leave"
+                                  ? "Leave"
+                                  : null,
                         })
                       }
                     >
-                      {["Off", ...shifts].map((o) => (
+                      {["Off", ...shifts, "Leave"].map((o) => (
                         <option key={o}>{o}</option>
                       ))}
                     </select>
@@ -119,7 +151,10 @@ export default function App({ state, send, saving }: Props) {
                 {days.map((d, j) => (
                   <td
                     key={d}
-                    className={coverage(state, j, v) < 2 ? "low" : ""}
+                    className={
+                      (day === j ? "" : "other ") +
+                      (coverage(state, j, v) < 2 ? "low" : "")
+                    }
                   >
                     {coverage(state, j, v)} / 2
                   </td>
@@ -132,7 +167,8 @@ export default function App({ state, send, saving }: Props) {
       </section>
       <small>
         Two people per shift · 40 hours maximum · No early shift immediately
-        after a late shift. Select any cell to edit.
+        after a late shift. Mark approved leave to protect a day. Off cells can
+        be assigned automatically.
       </small>
     </main>
   );

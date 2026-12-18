@@ -6,9 +6,9 @@ A weekly staff scheduler with shift coverage, rest constraints, automatic assign
 
 ![Shiftweave running with sample data](docs/preview.png)
 
-## Try it
+## Protect approved leave
 
-Edit any shift, inspect the coverage rows, then select **Fill gaps** and export the result as CSV.
+Mark An Tran on Monday as Leave. Use Fill gaps, then download the CSV. Leave should remain visible, count as zero hours and never receive an automatic assignment.
 
 The GitHub Pages demo stores sample data in your browser. Use **Reset demo** to restore the starting state. Run the server below to try the API and SQLite persistence.
 
@@ -16,7 +16,13 @@ The GitHub Pages demo stores sample data in your browser. Use **Reset demo** to 
 
 The scheduler considers only empty cells, prioritizes the smallest workload and checks both adjacent days. Changing Tuesday can invalidate a Wednesday shift, so validation runs across the whole row.
 
-This single-week model assumes eight-hour shifts and two people per shift. The greedy algorithm can leave gaps even when a different arrangement exists. Rest rules do not span adjacent weeks.
+This single-week model assumes eight-hour shifts and two people per shift. The search can leave gaps if the schedule is infeasible or reaches its search limit. Rest rules do not span adjacent weeks.
+
+### Engineering notes
+
+The scheduler prioritizes shifts with the fewest eligible staff relative to need. It tries lighter workloads first, checks both neighboring days and backtracks when the next choice is blocked.
+
+After 2,500 search nodes the planner returns its best feasible partial result. Check coverage gaps after every run. Existing duties and leave stay fixed. Rest constraints cover only the seven days shown.
 
 ## Run locally
 
@@ -56,6 +62,25 @@ Send the following JSON to `POST /api/roster` with `Content-Type: application/js
 
 [React](src/App.tsx) shares the TypeScript rules with the server. The connected UI checks for changes every five seconds while visible. The standalone browser demo uses local storage and cannot provide SQLite transaction guarantees.
 
+### Another scenario
+
+Set a day to Leave to protect it or send null to make it available again. Person and day indices start at zero.
+
+```json
+{
+  "type": "set",
+  "person": 0,
+  "day": 0,
+  "shift": "Leave"
+}
+```
+
+### Lost responses and concurrent edits
+
+The [browser client](src/workspace.ts) attaches an `Idempotency-Key` to a write. The server stores a fingerprint of the parsed payload and its committed version in the same transaction as the state. If the HTTP response disappears, the client retries once with the original key and payload. A replay returns the **latest** state plus `Idempotency-Replayed: true` and the original `Committed-Version`. Reusing a key with a different command returns 409. A rejected operation consumes no key.
+
+For a manual check, send the first POST twice with the same version and `Idempotency-Key: test-run-001`. Inspect `GET /api/roster/history` and verify that the command appears once. When sending a new edit, use a fresh key and the latest version.
+
 ## Verification
 
 ```sh
@@ -65,9 +90,10 @@ npx playwright-core install chromium
 npm run test:browser
 ```
 
-The tests exercise the domain rules, competing updates, rollback and reopening a file-backed database. The browser check starts a temporary server and exercises the built UI at 1360 and 390 pixels. Use `npm run dev:demo` to iterate on the standalone version.
+The tests exercise the domain rules, competing updates, rollback and reopening a file-backed database. The browser check starts a temporary server and exercises the built UI at 1360 and 390 pixels. The connected check deliberately drops a successful POST response and verifies a single replay. The demo check corrupts one storage entry, reloads, then verifies that recovery preserves unrelated browser data.
+
+Run `npm run demo` to produce `demo-dist/` independently of the connected build in `dist/`. Set `TEST_DEMO=1` when running `npm run test:browser` against the standalone build. Use `npm run dev:demo` for development. On browsers with the Web Locks API, tabs serialize local writes. Other browsers rely on a best-effort revision check.
 
 ## Scope
 
 This is a local, single-workspace portfolio app with synthetic data. The API binds to loopback and has no user authentication. Each revision stores a whole snapshot for straightforward recovery and inspection. For a shared deployment, add identity and permissions, normalize growing collections and define a retention policy before exposing the service.
-
