@@ -1,0 +1,9 @@
+[
+  {
+    "slug": "shiftweave-roster",
+    "name": "Shiftweave",
+    "key": "roster",
+    "description": "A weekly staff scheduler with shift coverage, rest constraints, automatic assignment and CSV export.",
+    "source": "https://github.com/Anhvu1107/shiftweave-roster"
+  }
+]
