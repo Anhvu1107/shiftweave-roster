@@ -1,3 +1,4 @@
+import { useCanEdit } from "./AccountPanel";
 import { useState } from "react";
 import type { Props } from "./main";
 
@@ -10,6 +11,7 @@ import {
 } from "lucide-react";
 import { team, days, shifts, report, csv, coverage } from "./domain";
 export default function App({ state, send, saving }: Props) {
+  const readOnly = !useCanEdit();
   const [day, select] = useState(0);
   const { hours, shortfall } = report(state);
   return (
@@ -38,7 +40,7 @@ export default function App({ state, send, saving }: Props) {
             Export CSV
           </a>
           <button
-            disabled={saving || !shortfall.some(Boolean)}
+            disabled={readOnly || saving || !shortfall.some(Boolean)}
             className="primary"
             onClick={() => send({ type: "fill" })}
           >
@@ -114,7 +116,7 @@ export default function App({ state, send, saving }: Props) {
                 {row.map((v, j) => (
                   <td key={j} className={day === j ? "" : "other"}>
                     <select
-                      disabled={saving}
+                      disabled={readOnly || saving}
                       className={v || ""}
                       aria-label={team[i] + " " + days[j]}
                       value={v || "Off"}
